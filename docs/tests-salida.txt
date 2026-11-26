@@ -1,0 +1,61 @@
+PASS test/e2e/flow.e2e.spec.ts
+  E2E – flujo completo contra Postgres
+    ✓ sin API key → 401 (24 ms)
+    ✓ crear share por EMAIL: no devuelve el link al remitente y guarda solo el hash (32 ms)
+    ✓ acceso válido y luego token inválido (18 ms)
+    ✓ link expirado → 410 y ACCESS_DENIED(EXPIRED) (20 ms)
+    ✓ revocación: solo autorizados, y el link deja de funcionar (20 ms)
+    ✓ límite de accesos (CONFIDENTIAL: máx. 3) (17 ms)
+    ✓ permisos: Bruno no puede compartir el CONFIDENTIAL de Ana y queda SHARE_REJECTED (6 ms)
+    ✓ auditoría filtrada por permisos: un MEMBER no ve eventos ajenos (8 ms)
+    ✓ append-only: UPDATE directo sobre audit_events falla por trigger (8 ms)
+    ✓ cadena íntegra y detección de alteración (con el trigger desactivado por un "DBA malicioso") (13 ms)
+    ✓ P3: /audit/ask responde sin API key y cita eventos (11 ms)
+
+PASS test/unit/question-parser.spec.ts
+  P3 – parser de preguntas
+    ✓ documento + tipo de evento (2 ms)
+    ✓ usuario + canal
+    ✓ "semana pasada" = lunes a lunes anterior (1 ms)
+    ✓ rango de fechas ISO
+    ✓ sin filtros reconocibles no inventa nada (1 ms)
+
+PASS test/unit/hash-chain.spec.ts
+  Cadena de hashes de auditoría
+    ✓ una cadena íntegra verifica OK (1 ms)
+    ✓ JSON canónico: el orden de claves no cambia el hash (JSONB reordena)
+    ✓ detecta un campo alterado (contenido)
+    ✓ detecta un cambio de fecha (1 ms)
+    ✓ detecta un evento borrado
+    ✓ detecta si el atacante recalcula el hash del evento alterado (rompe el enlace siguiente)
+
+PASS test/unit/share-policy.spec.ts
+  Política de compartición
+    ✓ CONFIDENTIAL: solo dueño o ADMIN
+    ✓ INTERNAL: misma área, dueño o ADMIN
+    ✓ PUBLIC: cualquiera salvo AUDITOR
+    ✓ CONFIDENTIAL no se comparte como LINK suelto
+    ✓ la expiración se recorta según clasificación
+    ✓ revocar: quien compartió, dueño o ADMIN
+
+PASS test/unit/token.spec.ts
+  Token de los links
+    ✓ genera tokens de 256 bits en base64url, únicos (1 ms)
+    ✓ el hash es determinista para el mismo secreto y distinto con otro secreto (1 ms)
+    ✓ el hash no contiene el token (no se puede reconstruir el link desde la BD)
+    ✓ rechaza tokens mal formados
+    ✓ comparación en tiempo constante (1 ms)
+
+PASS test/unit/access-policy.spec.ts
+  Validación de acceso por link
+    ✓ permite un link vigente, no revocado y con accesos disponibles (1 ms)
+    ✓ token inexistente → TOKEN_INVALID
+    ✓ expiración: vence exactamente en expires_at
+    ✓ revocación tiene prioridad sobre expiración
+    ✓ límite de accesos (1 ms)
+
+Test Suites: 6 passed, 6 total
+Tests:       38 passed, 38 total
+Snapshots:   0 total
+Time:        2.892 s, estimated 3 s
+Ran all test suites.

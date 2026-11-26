@@ -1,0 +1,119 @@
+# Compartición segura de documentos con trazabilidad
+
+**Prueba técnica ThinkNex · Senior AI Engineer (RAG Oriented)**
+Autor: **Franz Huayta Quevedo** · Noviembre 2026
+
+> Una capa que se pone delante del sistema documental existente para **compartir documentos de forma segura** (links de un solo destinatario, con expiración, límite de aperturas y revocación) y dejar un **registro inmutable y verificable** de **quién compartió, cuándo y por qué medio**, y de lo que pasó después (aperturas, intentos fallidos, revocaciones). Incluye, como extra opcional, un **asistente que responde preguntas en lenguaje natural sobre la auditoría citando los eventos**.
+
+---
+
+## Cómo navegar esta entrega
+
+| Si tienes… | Lee / ejecuta | Qué vas a encontrar |
+|---|---|---|
+| **2 minutos** | Este README, [`docs/demo-salida.txt`](docs/demo-salida.txt) y [`docs/diagramas/01-arquitectura.svg`](docs/diagramas/01-arquitectura.svg) | La idea completa y la salida real de la demo, sin instalar nada |
+| **10 minutos** | El [Inicio rápido](#inicio-rápido-3-comandos) | La demo de punta a punta en tu máquina, incluida la detección de una alteración en la auditoría |
+| **20 minutos** | [01 Análisis](docs/01-analisis.md) → [02 Diseño](docs/02-diseno.md) → [03 Modelo de datos](docs/03-modelo-datos.md) | Necesidad, preguntas, supuestos, riesgos, prioridades, arquitectura, flujos (diagramas Mermaid), decisiones (ADR) y modelo ER |
+| **Revisar el código** | [04 Prototipo](docs/04-prototipo.md) → `src/domain/` → `src/shares/` → `src/audit/` | Qué flujo implementé y por qué; la lógica de seguridad está en funciones puras y testeadas |
+| **Operarlo** | [05 Documentación](docs/05-documentacion.md) | Ejecución, configuración, decisiones, limitaciones, pendientes y verificación |
+
+Los diagramas están en Mermaid dentro de cada documento (GitHub, GitLab y VS Code los muestran como imágenes) y también **exportados como SVG** en [`docs/diagramas/`](docs/diagramas/), para abrirlos en cualquier navegador.
+
+### Mapa entregable → documento
+
+| Entregable pedido | Dónde está |
+|---|---|
+| Análisis (necesidad, preguntas, supuestos, riesgos, alcance, prioridades) | [`docs/01-analisis.md`](docs/01-analisis.md) |
+| Diseño (arquitectura, componentes, responsabilidades, flujos, justificación) | [`docs/02-diseno.md`](docs/02-diseno.md) |
+| Modelo de datos | [`docs/03-modelo-datos.md`](docs/03-modelo-datos.md) + [`db/schema.sql`](db/schema.sql) |
+| Prototipo (flujo elegido y justificado) | [`docs/04-prototipo.md`](docs/04-prototipo.md) + `src/` + `test/` |
+| Documentación (ejecución, decisiones, limitaciones, pendientes) | [`docs/05-documentacion.md`](docs/05-documentacion.md) |
+
+---
+
+## Inicio rápido (3 comandos)
+
+Requiere Docker Compose v2, `curl` y `jq`.
+
+```bash
+./scripts/init-env.sh            # 1. crea .env con secretos aleatorios
+docker compose up -d --build     # 2. Postgres + API (esquema y datos ficticios se cargan solos)
+./scripts/demo.sh --tamper       # 3. demo completa por consola
+```
+
+Después: **Swagger en <http://localhost:3000/docs>** (botón *Authorize* → `demo-ana-legal`).
+Sin Docker, o para correr las pruebas: [05-documentacion.md](docs/05-documentacion.md#2-ejecución).
+
+## Qué muestra la demo
+
+1. Bruno intenta compartir un contrato **CONFIDENTIAL** que no es suyo → **403**, y el intento **queda auditado**.
+2. Ana (dueña) lo comparte **por correo**; pide 100 h y 10 aperturas y la política lo **recorta a 24 h y 3** avisando por qué.
+3. La destinataria abre el link desde su correo (simulado) → **200** con marca de agua "apertura 1/3".
+4. Un token inventado → **404** genérico; un link de 2 aperturas → **410** al tercer intento.
+5. Ana **revoca** → el link deja de funcionar al instante (**410**).
+6. El auditor ve **quién, cuándo, por qué medio y con qué motivo**; Bruno solo ve lo suyo.
+7. `GET /audit/verify` → cadena **íntegra**. Un "DBA malicioso" desactiva el trigger y cambia un destinatario → **alteración detectada**, con el id del evento.
+8. Preguntas en español: *"¿Quién compartió el contrato ACME y por qué medio?"* → respuesta con citas `[evt #id]`, **sin necesitar API key**.
+
+## La solución en 6 ideas
+
+1. **El link es la credencial, pero nunca se guarda**: token aleatorio de 256 bits; en la BD solo su HMAC.
+2. **Seguridad según el documento**: rol + clasificación deciden quién comparte, por qué medio, por cuánto tiempo y cuántas veces.
+3. **El medio es real**: en correo/WhatsApp el link va solo al destinatario; el remitente solo lo recibe si elige "LINK".
+4. **Todo queda registrado**, incluidos los intentos rechazados y los accesos fallidos.
+5. **La auditoría es evidencia**: append-only (trigger) + cadena de hashes verificable por API.
+6. **IA donde aporta, sin depender de ella**: RAG acotado sobre la auditoría, filtrado por permisos, con citas y modo determinista.
+
+## Stack
+
+NestJS 11 + TypeScript · PostgreSQL 17 · Docker Compose · Swagger/OpenAPI · Jest + Supertest. Integraciones (correo, WhatsApp, sistema documental, IdP) **simuladas** detrás de interfaces.
+
+## Usuarios ficticios
+
+| Usuario | Rol | Área | `X-API-Key` |
+|---|---|---|---|
+| Ana Rojas | MEMBER | LEGAL | `demo-ana-legal` |
+| Bruno Díaz | MEMBER | VENTAS | `demo-bruno-ventas` |
+| Carla Muñoz | ADMIN | TI | `demo-carla-admin` |
+| Diego Soto | AUDITOR | CUMPLIMIENTO | `demo-diego-auditor` |
+
+Son datos de prueba (en la BD solo se guarda su SHA-256). Todos los nombres, correos, teléfonos y documentos son **ficticios**.
+
+## Endpoints
+
+| Método | Ruta | Quién | Para qué |
+|---|---|---|---|
+| GET | `/documents` | interno | Documentos y si puedo compartirlos |
+| POST | `/shares` | interno | **Compartir** (P1) |
+| GET | `/shares` | interno | Mis envíos y su estado |
+| GET | `/s/:token` | **público** | **Abrir el link** (P1) |
+| POST | `/shares/:id/revoke` | interno | **Revocar** (P2) |
+| GET | `/audit` | interno (filtrado por rol) | **Auditoría** por documento, usuario, fecha, tipo, canal (P2) |
+| GET | `/audit/verify` | ADMIN / AUDITOR | **Verificar integridad** (P2) |
+| POST | `/audit/ask` | interno (filtrado por rol) | Preguntas en lenguaje natural (P3, opcional) |
+| GET | `/dev/outbox` | demo | Bandeja simulada de correo/WhatsApp |
+
+## Estructura
+
+```
+├── README.md                 ← estás aquí
+├── docs/                     ← 01 análisis · 02 diseño · 03 modelo · 04 prototipo · 05 documentación
+│   ├── diagramas/            ← los 6 diagramas en SVG
+│   ├── demo-salida.txt       ← salida real de ./scripts/demo.sh --tamper
+│   └── tests-salida.txt      ← salida real de las 38 pruebas
+├── db/                       ← schema.sql (tablas, índices, trigger append-only) · seed.sql (datos ficticios)
+├── src/
+│   ├── domain/               ← reglas puras: token, políticas, acceso, hash chain, parser P3
+│   ├── shares/               ← compartir, abrir, revocar
+│   ├── channels/             ← Strategy: EMAIL / WHATSAPP / LINK (simulados)
+│   ├── audit/                ← auditoría encadenada, consulta y verificación
+│   ├── assistant/            ← P3: asistente de auditoría
+│   ├── documents/ auth/ db/ dev/
+├── test/unit · test/e2e      ← 38 pruebas
+├── scripts/                  ← init-env.sh · demo.sh · db-setup.ts
+├── Dockerfile · docker-compose.yml · .env.example
+```
+
+## Sobre las preguntas a la contraparte
+
+Las preguntas para la contraparte de negocio están en [01-analisis.md](docs/01-analisis.md#2-preguntas-para-la-contraparte). La solución se construyó sobre **supuestos explícitos y justificados**, y cada uno indica qué cambiaría si la respuesta fuera otra.
