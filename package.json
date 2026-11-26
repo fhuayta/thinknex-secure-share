@@ -1,0 +1,47 @@
+{
+  "name": "thinknex-secure-share",
+  "version": "1.0.0",
+  "description": "Prototipo: compartir documentos de forma segura con trazabilidad (prueba técnica ThinkNex)",
+  "author": "Franz Huayta Quevedo",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:dev": "ts-node src/main.ts",
+    "db:setup": "ts-node scripts/db-setup.ts",
+    "test": "jest --runInBand",
+    "test:unit": "jest test/unit",
+    "test:e2e": "jest --runInBand test/e2e"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/test/**/*.spec.ts"
+    ]
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-express": "^11.2.12",
+    "@nestjs/swagger": "^11.4.8",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.2.12",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "jest": "^29.7.0",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
