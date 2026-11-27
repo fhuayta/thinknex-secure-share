@@ -1,8 +1,4 @@
-/**
- * Puerto hacia el SISTEMA DOCUMENTAL EXISTENTE (el que "ya obtiene" los documentos).
- * El prototipo usa un mock con contenido ficticio; en producción sería un cliente HTTP/SDK
- * del DMS (o una URL pre-firmada de S3/MinIO con TTL corto).
- */
+/** Acceso al sistema documental. Implementación mock; en prod: cliente DMS o URL firmada. */
 export interface DocumentSource {
   fetchContent(externalRef: string): Promise<{ mimeType: string; content: string } | null>;
 }

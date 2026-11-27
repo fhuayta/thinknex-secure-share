@@ -28,7 +28,7 @@ export class SharesService {
     private readonly channels: ChannelRegistry,
   ) {}
 
-  /** P1 – Crear un share: permisos + clasificación -> token -> envío por canal -> auditoría. */
+  /** Crea un share: valida política, genera token, entrega por canal y audita. */
   async create(user: User, dto: CreateShareDto, meta: ReqMeta) {
     const doc = await this.docs.findById(dto.documentId);
     if (!doc) throw new NotFoundException('Documento no encontrado');
@@ -36,7 +36,7 @@ export class SharesService {
     const policy = canShare(user, doc);
     const channelPolicy = policy.ok ? canUseChannel(doc, dto.channel) : policy;
     if (!channelPolicy.ok) {
-      // El intento rechazado también queda auditado (quién intentó compartir qué y por qué medio).
+      // Registrar el rechazo en auditoría.
       await this.audit.appendStandalone({
         eventType: 'SHARE_REJECTED', actorType: 'USER', actorId: user.id, documentId: doc.id,
         channel: dto.channel, ...meta,
@@ -98,14 +98,13 @@ export class SharesService {
         maxAccess,
         delivery: delivery.status,
         policyAdjustments: adjustments,
-        // El link solo vuelve al remitente si el medio es LINK; en EMAIL/WHATSAPP va solo al destinatario.
-        link: delivery.linkForSender,
+        link: delivery.linkForSender, // null salvo canal LINK
         auditEventIds: [created.id, sent.id],
       };
     });
   }
 
-  /** P1 – Acceso del destinatario por link. Todo intento (exitoso o no) queda auditado. */
+  /** Abre el documento con el token del link; registra accesos y denegaciones. */
   async access(token: string, meta: ReqMeta) {
     const tokenHash = hashShareToken(this.config.shareTokenSecret, token);
     const rows = isWellFormedToken(token)
@@ -127,7 +126,7 @@ export class SharesService {
     }
 
     const result = await this.db.tx(async (client) => {
-      // Incremento atómico: protege el límite de accesos ante aperturas concurrentes.
+      // Incremento atómico del contador de aperturas.
       const upd = await client.query(
         `UPDATE shares SET access_count = access_count + 1
           WHERE id = $1 AND revoked_at IS NULL AND expires_at > $2 AND access_count < max_access
@@ -163,18 +162,17 @@ export class SharesService {
     await this.audit.appendStandalone({
       eventType: 'ACCESS_DENIED', actorType: 'RECIPIENT', actorId: null,
       shareId: s?.id ?? null, documentId: s?.document_id ?? null, channel: s?.channel ?? null, ...meta,
-      // Solo una huella corta del hash: nunca el token.
       details: { reason, recipient: s?.recipient ?? null, tokenFingerprint: tokenHash.slice(0, 12) },
     });
   }
 
   private throwDenied(reason: string): never {
-    // Mensaje genérico hacia afuera: no revela si el link existió.
+    // Mensaje genérico hacia el cliente.
     if (reason === 'TOKEN_INVALID') throw new NotFoundException('Enlace no válido');
     throw new GoneException('Este enlace ya no está disponible. Pide uno nuevo a quien te lo compartió.');
   }
 
-  /** P2 – Revocar. */
+  /** Revoca un share vigente. */
   async revoke(user: User, shareId: string, reason: string, meta: ReqMeta) {
     if (!/^[0-9a-f-]{36}$/i.test(shareId)) throw new NotFoundException('Share no encontrado');
     return this.db.tx(async (client) => {

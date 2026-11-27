@@ -1,4 +1,4 @@
--- Esquema del prototipo de compartición segura de documentos (ThinkNex).
+-- Esquema de compartición segura con trazabilidad.
 -- Idempotente: se puede ejecutar varias veces.
 
 CREATE TABLE IF NOT EXISTS users (
@@ -12,8 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Metadatos de los documentos que ya expone el sistema existente.
--- El contenido NO se copia aquí: se obtiene vía DocumentSource (adaptador).
+-- Metadatos de documentos del sistema existente (contenido vía DocumentSource).
 CREATE TABLE IF NOT EXISTS documents (
   id              TEXT PRIMARY KEY,
   external_ref    TEXT NOT NULL UNIQUE,     -- id en el sistema documental existente
@@ -44,7 +43,7 @@ CREATE TABLE IF NOT EXISTS shares (
 CREATE INDEX IF NOT EXISTS idx_shares_document ON shares(document_id);
 CREATE INDEX IF NOT EXISTS idx_shares_shared_by ON shares(shared_by);
 
--- Bandeja de salida simulada: lo que "enviaría" cada canal (email / WhatsApp / link).
+-- Outbox de canales (email / WhatsApp / link).
 CREATE TABLE IF NOT EXISTS channel_outbox (
   id          BIGSERIAL PRIMARY KEY,
   share_id    UUID NOT NULL REFERENCES shares(id),

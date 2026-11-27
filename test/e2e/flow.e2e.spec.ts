@@ -117,7 +117,7 @@ d('E2E – flujo completo contra Postgres', () => {
     expect(v.body).toMatchObject({ valid: false, firstInvalidEventId: 2 });
   });
 
-  it('P3: /audit/ask responde sin API key y cita eventos', async () => {
+  it('/audit/ask responde sin API key y cita eventos', async () => {
     const res = await request(server()).post('/audit/ask').set(DIEGO)
       .send({ question: '¿Quién compartió el contrato ACME?' }).expect(200);
     expect(res.body.mode).toBe('deterministic');

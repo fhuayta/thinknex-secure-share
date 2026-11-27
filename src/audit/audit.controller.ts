@@ -21,7 +21,7 @@ export class AuditController {
   constructor(private readonly audit: AuditService, private readonly assistant: AuditAssistantService) {}
 
   @Get()
-  @ApiOperation({ summary: 'P2 – Consultar auditoría (filtrada por permisos): quién, cuándo, qué medio' })
+  @ApiOperation({ summary: 'Consultar auditoría (filtrada por permisos del usuario)' })
   @ApiQuery({ name: 'documentId', required: false })
   @ApiQuery({ name: 'userId', required: false, description: 'Actor (quien compartió / revocó)' })
   @ApiQuery({ name: 'eventType', required: false, enum: AUDIT_EVENT_TYPES })
@@ -51,7 +51,7 @@ export class AuditController {
   }
 
   @Get('verify')
-  @ApiOperation({ summary: 'P2 – Verificar integridad de la cadena de hashes (detecta alteraciones). Solo ADMIN/AUDITOR' })
+  @ApiOperation({ summary: 'Verificar integridad de la cadena de hashes. Solo ADMIN/AUDITOR' })
   verify(@CurrentUser() user: User) {
     if (!canReadAllAudit(user)) throw new ForbiddenException('Solo ADMIN o AUDITOR');
     return this.audit.verify();
@@ -59,7 +59,7 @@ export class AuditController {
 
   @Post('ask')
   @HttpCode(200)
-  @ApiOperation({ summary: 'P3 (opcional) – Preguntas en lenguaje natural sobre la auditoría, con citas a eventos' })
+  @ApiOperation({ summary: 'Preguntas en lenguaje natural sobre la auditoría, con citas a eventos' })
   ask(@CurrentUser() user: User, @Body() dto: AskAuditDto) {
     return this.assistant.ask(user, dto.question);
   }

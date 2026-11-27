@@ -9,7 +9,7 @@ const catalog = {
 };
 const now = new Date(2026, 10, 26, 12, 0, 0); // jueves 26-nov-2026 (hora local)
 
-describe('P3 – parser de preguntas', () => {
+describe('parser de preguntas de auditoría', () => {
   it('documento + tipo de evento', () => {
     const p = parseQuestion('¿Quién compartió el contrato ACME?', now, catalog);
     expect(p.documentIds).toEqual(['doc_contrato_acme']);

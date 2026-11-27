@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "ThinkNex – Compartición segura",
+    "description": "Colección del prototipo. Auth: header X-API-Key.\n\nKeys de demo:\n- demo-ana-legal (MEMBER LEGAL)\n- demo-bruno-ventas (MEMBER VENTAS)\n- demo-carla-admin (ADMIN)\n- demo-diego-auditor (AUDITOR)\n\nFlujo sugerido: 01 Me → 02 Documentos → 03 Compartir (Ana) → 04 Outbox → copiar token a variable `token` → 05 Abrir link → 06 Revocar → 07 Auditoría / Verify / Ask.\n\nTras Compartir, guarda `shareId` y el token del outbox en las variables de colección (Tests de esas requests lo hacen si la respuesta trae los campos).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "demo-ana-legal" },
+    { "key": "shareId", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "recipient", "value": "paula.fuentes@cliente-ficticio.test" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 Auth y documentos",
+      "item": [
+        {
+          "name": "GET /me (Ana)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me",
+            "description": "Usuario según X-API-Key. Cambia `apiKey` a demo-bruno-ventas / demo-carla-admin / demo-diego-auditor."
+          }
+        },
+        {
+          "name": "GET /documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/documents",
+            "description": "Lista documentos y si el usuario actual puede compartirlos (canShare)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Compartir",
+      "item": [
+        {
+          "name": "POST /shares – Ana EMAIL (contrato ACME)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.shareId) pm.collectionVariables.set('shareId', j.shareId);",
+                  "  if (j.link) {",
+                  "    const m = String(j.link).match(/\\/s\\/([^/?#]+)/);",
+                  "    if (m) pm.collectionVariables.set('token', m[1]);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_contrato_acme\",\n  \"channel\": \"EMAIL\",\n  \"recipient\": \"{{recipient}}\",\n  \"recipientName\": \"Paula Fuentes\",\n  \"purpose\": \"Revisión final del contrato antes de la firma\",\n  \"expiresInHours\": 100,\n  \"maxAccess\": 10\n}"
+            },
+            "url": "{{baseUrl}}/shares",
+            "description": "Con apiKey=demo-ana-legal. CONFIDENTIAL: recorta TTL/aperturas. link=null (va solo al destinatario)."
+          }
+        },
+        {
+          "name": "POST /shares – Bruno rechazado (403)",
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                { "key": "key", "value": "X-API-Key", "type": "string" },
+                { "key": "value", "value": "demo-bruno-ventas", "type": "string" },
+                { "key": "in", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_contrato_acme\",\n  \"channel\": \"EMAIL\",\n  \"recipient\": \"amigo@externo.test\",\n  \"purpose\": \"Quiero mostrarle el contrato\"\n}"
+            },
+            "url": "{{baseUrl}}/shares",
+            "description": "Esperado 403 + evento SHARE_REJECTED en auditoría."
+          }
+        },
+        {
+          "name": "POST /shares – Bruno LINK (propuesta Globex)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.shareId) pm.collectionVariables.set('shareId', j.shareId);",
+                  "  if (j.link) {",
+                  "    const m = String(j.link).match(/\\/s\\/([^/?#]+)/);",
+                  "    if (m) pm.collectionVariables.set('token', m[1]);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                { "key": "key", "value": "X-API-Key", "type": "string" },
+                { "key": "value", "value": "demo-bruno-ventas", "type": "string" },
+                { "key": "in", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_propuesta_globex\",\n  \"channel\": \"LINK\",\n  \"recipient\": \"cliente-globex-ref\",\n  \"recipientName\": \"Contacto Globex\",\n  \"purpose\": \"Enviar propuesta por link\",\n  \"maxAccess\": 2\n}"
+            },
+            "url": "{{baseUrl}}/shares",
+            "description": "Canal LINK: la respuesta trae `link` y se guarda en la variable `token`."
+          }
+        },
+        {
+          "name": "GET /shares",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/shares",
+            "description": "Listado con estado ACTIVE / EXPIRED / REVOKED / EXHAUSTED."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Outbox y acceso público",
+      "item": [
+        {
+          "name": "GET /dev/outbox",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const rows = pm.response.json();",
+                  "  const hit = (rows || []).find(r => r.recipient === pm.collectionVariables.get('recipient')) || (rows || [])[0];",
+                  "  if (hit && hit.body) {",
+                  "    const m = String(hit.body).match(/\\/s\\/([A-Za-z0-9_-]{43})/);",
+                  "    if (m) pm.collectionVariables.set('token', m[1]);",
+                  "    if (hit.shareId) pm.collectionVariables.set('shareId', hit.shareId);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dev/outbox?recipient={{recipient}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["dev", "outbox"],
+              "query": [{ "key": "recipient", "value": "{{recipient}}" }]
+            },
+            "description": "Bandeja simulada. Extrae el token del body del correo a la variable `token`."
+          }
+        },
+        {
+          "name": "GET /s/:token – Abrir link",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/s/{{token}}",
+            "description": "Público (sin API key). Usa la variable `token`."
+          }
+        },
+        {
+          "name": "GET /s/:token – Token inventado (404)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "description": "Esperado 404 genérico + ACCESS_DENIED en auditoría."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Revocar",
+      "item": [
+        {
+          "name": "POST /shares/:id/revoke",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Se envió por error / ya no aplica\"\n}"
+            },
+            "url": "{{baseUrl}}/shares/{{shareId}}/revoke",
+            "description": "Requiere shareId (se llena al crear share o desde outbox). Luego GET /s/:token → 410."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Auditoría",
+      "item": [
+        {
+          "name": "GET /audit (Diego)",
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                { "key": "key", "value": "X-API-Key", "type": "string" },
+                { "key": "value", "value": "demo-diego-auditor", "type": "string" },
+                { "key": "in", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/audit?documentId=doc_contrato_acme&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit"],
+              "query": [
+                { "key": "documentId", "value": "doc_contrato_acme" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /audit/verify (Diego)",
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                { "key": "key", "value": "X-API-Key", "type": "string" },
+                { "key": "value", "value": "demo-diego-auditor", "type": "string" },
+                { "key": "in", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/audit/verify",
+            "description": "Solo ADMIN/AUDITOR. Esperado valid: true."
+          }
+        },
+        {
+          "name": "POST /audit/ask (Diego)",
+          "request": {
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                { "key": "key", "value": "X-API-Key", "type": "string" },
+                { "key": "value", "value": "demo-diego-auditor", "type": "string" },
+                { "key": "in", "value": "header", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"¿Qué compartió Ana por correo esta semana?\"\n}"
+            },
+            "url": "{{baseUrl}}/audit/ask"
+          }
+        }
+      ]
+    }
+  ]
+}

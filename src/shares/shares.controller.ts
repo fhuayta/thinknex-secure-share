@@ -13,7 +13,7 @@ export class SharesController {
   constructor(private readonly shares: SharesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'P1 – Compartir un documento (valida permisos y clasificación, envía por el canal, audita)' })
+  @ApiOperation({ summary: 'Compartir un documento (valida permisos y clasificación, envía por el canal, audita)' })
   create(@CurrentUser() user: User, @Body() dto: CreateShareDto, @Req() req: any) {
     return this.shares.create(user, dto, requestMeta(req));
   }
@@ -26,7 +26,7 @@ export class SharesController {
 
   @Post(':id/revoke')
   @HttpCode(200)
-  @ApiOperation({ summary: 'P2 – Revocar un share (el link deja de funcionar de inmediato)' })
+  @ApiOperation({ summary: 'Revocar un share (el link deja de funcionar de inmediato)' })
   revoke(@CurrentUser() user: User, @Param('id') id: string, @Body() dto: RevokeShareDto, @Req() req: any) {
     return this.shares.revoke(user, id, dto.reason, requestMeta(req));
   }

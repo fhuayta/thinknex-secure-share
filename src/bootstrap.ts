@@ -16,10 +16,9 @@ export async function createApp(opts: { logger?: boolean } = {}): Promise<INestA
   }
 
   const doc = new DocumentBuilder()
-    .setTitle('ThinkNex – Compartición segura de documentos (prototipo)')
+    .setTitle('Compartición segura de documentos')
     .setDescription(
-      'Prototipo de la prueba técnica. Autenticación simulada con X-API-Key (usuarios ficticios: ver README). ' +
-      'Flujo: POST /shares → (destinatario) GET /s/{token} → POST /shares/{id}/revoke → GET /audit, /audit/verify, POST /audit/ask.',
+      'Compartición de documentos con auditoría. Autenticación: header X-API-Key.',
     )
     .setVersion('1.0')
     .addApiKey({ type: 'apiKey', name: 'X-API-Key', in: 'header' }, 'api-key')

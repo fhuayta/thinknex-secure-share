@@ -6,8 +6,8 @@ Implementé el **ciclo de vida completo de un envío**: **compartir → entregar
 
 Es el flujo que responde directamente al requerimiento (compartir de forma **segura** y registrar **quién, cuándo y por qué medio**). Con un solo recorrido se pueden comprobar las tres cosas que hacen creíble la solución:
 
-1. **Control antes de compartir**: permisos por rol y clasificación, límites por tipo de documento.
-2. **Control después de compartir**: expiración, límite de aperturas y revocación inmediata.
+1. **Control antes de compartir**: TTL 48 h (confirmado) y, como propuesta, permisos por rol/clasificación.
+2. **Control después de compartir**: expiración, revocación (supuesto) y límite de aperturas (propuesta; negocio aún no lo estudió).
 3. **Evidencia confiable**: todo queda en una auditoría que no se puede modificar sin que se note.
 
 El asistente en lenguaje natural (P3) es un **extra opcional**, pequeño y aislado: si se quita, el resto no cambia.
@@ -17,7 +17,7 @@ El asistente en lenguaje natural (P3) es un **extra opcional**, pequeño y aisla
 | Prioridad | Funcionalidad | Endpoint | Estado |
 |---|---|---|---|
 | P1 | Listar documentos y si el usuario puede compartirlos | `GET /documents` | ✅ |
-| P1 | Compartir (permisos, clasificación, TTL, aperturas, canal, auditoría) | `POST /shares` | ✅ |
+| P1 | Compartir (TTL 48 h; política de clasificación como propuesta; canal; auditoría) | `POST /shares` | ✅ |
 | P1 | Entrega simulada por EMAIL / WHATSAPP / LINK | `channel_outbox` · `GET /dev/outbox` (solo demo) | ✅ simulado |
 | P1 | Abrir link (hash, expiración, revocación, límite; registra éxito y fallo) | `GET /s/:token` (público) | ✅ |
 | P2 | Revocar | `POST /shares/:id/revoke` | ✅ |
@@ -45,9 +45,9 @@ La salida completa de una ejecución real está en [`demo-salida.txt`](demo-sali
 | Paso | Qué pasa | Resultado esperado |
 |---|---|---|
 | 0 | Ana se identifica | 200, `Ana Rojas · MEMBER · LEGAL` |
-| 1 | Bruno ve qué puede compartir | No puede el CONFIDENTIAL de Ana ni el INTERNAL de TI |
-| 2 | Bruno intenta compartir el contrato CONFIDENTIAL de Ana | **403** y evento `SHARE_REJECTED` |
-| 3 | Ana comparte el contrato por EMAIL pidiendo 100 h y 10 aperturas | **201**, la política recorta a 24 h y 3 aperturas (`policyAdjustments`); no devuelve el link |
+| 1 | Bruno ve qué puede compartir | Con la **propuesta** de clasificación: no puede el CONFIDENTIAL de Ana ni el INTERNAL de TI |
+| 2 | Bruno intenta compartir el contrato CONFIDENTIAL de Ana | **403** y evento `SHARE_REJECTED` (demo de la propuesta) |
+| 3 | Ana comparte el contrato por EMAIL pidiendo 100 h y 10 aperturas | **201**, la propuesta recorta a 24 h y 3 aperturas (`policyAdjustments`); no devuelve el link |
 | 4 | La destinataria "recibe" el correo simulado | El link está en `channel_outbox` |
 | 5 | La destinataria abre el link | **200**, contenido ficticio + marca de agua "apertura 1/3" |
 | 6 | Alguien prueba un token inventado | **404** genérico, evento `ACCESS_DENIED (TOKEN_INVALID)` |
@@ -62,7 +62,7 @@ La salida completa de una ejecución real está en [`demo-salida.txt`](demo-sali
 
 ## 4. Probarlo desde Swagger
 
-1. Abrir <http://localhost:3000/docs>.
+1. Abrir <http://localhost:3000/docs> (API en el puerto **3000**).
 2. **Authorize** → `api-key` → `demo-ana-legal`.
 3. `POST /shares` con el ejemplo precargado (contrato ACME por EMAIL).
 4. `GET /dev/outbox` → copiar el token del link del cuerpo del correo.

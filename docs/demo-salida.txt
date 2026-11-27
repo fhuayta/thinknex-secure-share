@@ -16,10 +16,10 @@
 ▶ 3. Ana comparte el contrato por EMAIL (pide 100 h y 10 accesos; la política recorta)
   ✔ HTTP 201 
 {
-  "shareId": "0cd758a1-fb3e-4637-9c5f-6e32303bc551",
+  "shareId": "2949d35c-9c4b-481b-b970-c8d2d1a503ad",
   "channel": "EMAIL",
   "recipient": "paula.fuentes@cliente-ficticio.test",
-  "expiresAt": "2026-11-27T17:31:28.959Z",
+  "expiresAt": "2026-11-28T02:08:34.502Z",
   "maxAccess": 3,
   "delivery": "SIMULATED_SENT",
   "policyAdjustments": [
@@ -28,8 +28,8 @@
   ],
   "link": null,
   "auditEventIds": [
-    16,
-    17
+    40,
+    41
   ]
 }
 
@@ -40,10 +40,10 @@
   │ 
   │ Ana Rojas te compartió "Contrato de servicios ACME Ltda. 2026".
   │ Motivo: Revisión final del contrato antes de la firma
-  │ Abrir: http://localhost:3000/s/TM8kYRg_6Eh-uD_mI1iBl_2SfJZgud_wfRaPteyTX1A
-  │ El enlace vence el 27-11-2026, 2:31:28 p. m. (hora America/Santiago).
+  │ Abrir: http://localhost:3000/s/zLvgIuwhk6O0OsyLMwAuJvijszqcrXoUi2765oC5KMo
+  │ El enlace vence el 27-11-2026, 11:08:34 p. m. (hora America/Santiago).
   │ Si no esperabas este correo, ignóralo.
-  ✔ link: http://localhost:3000/s/TM8kYRg_6Eh-uD_m…
+  ✔ link: http://localhost:3000/s/zLvgIuwhk6O0OsyL…
 
 ▶ 5. La destinataria abre el link → 200 (se registra SHARE_ACCESSED)
   ✔ HTTP 200 → Compartido por Ana Rojas con paula.fuentes@cliente-ficticio.test · acceso 1/3
@@ -53,61 +53,72 @@
   ✔ HTTP 404 → Enlace no válido
 
 ▶ 7. Bruno comparte un documento INTERNAL de su área como LINK directo (el link vuelve al remitente)
-  ✔ HTTP 201 → delivery=RETURNED_TO_SENDER, link=http://localhost:3000/s/IpNzg8RthkVw-GJJoechZ…
+  ✔ HTTP 201 → delivery=RETURNED_TO_SENDER, link=http://localhost:3000/s/GwhOBdRAelGELxtqyjS3C…
   ✔ HTTP 200 acceso 1/2
   ✔ HTTP 200 acceso 2/2
   ✔ HTTP 410 tercer intento → límite de accesos alcanzado (MAX_ACCESS_REACHED)
 
 ▶ 8. Ana revoca el share del contrato (P2)
-  ✔ HTTP 200 → revocado 2026-11-26T17:31:29.100Z
+  ✔ HTTP 200 → revocado 2026-11-27T02:08:34.698Z
 
 ▶ 9. La destinataria vuelve a abrir el link revocado → 410 (ACCESS_DENIED: REVOKED)
   ✔ HTTP 410 → Este enlace ya no está disponible. Pide uno nuevo a quien te lo compartió.
 
 ▶ 10. Auditoría del contrato vista por Diego (AUDITOR): quién, cuándo y por qué medio
   ✔ HTTP 200 
-  #26 2026-11-26T17:31:29Z  ACCESS_DENIED    actor=RECIPIENT  canal=EMAIL  REVOKED
-  #25 2026-11-26T17:31:29Z  SHARE_REVOKED    actor=Ana Rojas  canal=EMAIL  Se firmó el contrato; ya no se necesita acceso
-  #18 2026-11-26T17:31:29Z  SHARE_ACCESSED   actor=RECIPIENT  canal=EMAIL  paula.fuentes@cliente-ficticio.test
-  #17 2026-11-26T17:31:28Z  SHARE_SENT       actor=Ana Rojas  canal=EMAIL  
-  #16 2026-11-26T17:31:28Z  SHARE_CREATED    actor=Ana Rojas  canal=EMAIL  paula.fuentes@cliente-ficticio.test
-  #15 2026-11-26T17:31:28Z  SHARE_REJECTED   actor=Bruno Díaz  canal=EMAIL  Documento CONFIDENTIAL: solo el dueño o un ADMIN pueden compartirlo
-  #3 2026-11-17T19:31:24Z  SHARE_ACCESSED   actor=RECIPIENT  canal=EMAIL  legal@acme-ficticia.test
-  #2 2026-11-17T17:31:25Z  SHARE_SENT       actor=Ana Rojas  canal=EMAIL  
-  #1 2026-11-17T17:31:24Z  SHARE_CREATED    actor=Ana Rojas  canal=EMAIL  legal@acme-ficticia.test
+  #50 2026-11-27T02:08:34Z  ACCESS_DENIED    actor=RECIPIENT  canal=EMAIL  REVOKED
+  #49 2026-11-27T02:08:34Z  SHARE_REVOKED    actor=Ana Rojas  canal=EMAIL  Se firmó el contrato; ya no se necesita acceso
+  #42 2026-11-27T02:08:34Z  SHARE_ACCESSED   actor=RECIPIENT  canal=EMAIL  paula.fuentes@cliente-ficticio.test
+  #41 2026-11-27T02:08:34Z  SHARE_SENT       actor=Ana Rojas  canal=EMAIL  
+  #40 2026-11-27T02:08:34Z  SHARE_CREATED    actor=Ana Rojas  canal=EMAIL  paula.fuentes@cliente-ficticio.test
+  #39 2026-11-27T02:08:34Z  SHARE_REJECTED   actor=Bruno Díaz  canal=EMAIL  Documento CONFIDENTIAL: solo el dueño o un ADMIN pueden compartirlo
+  #38 2026-11-27T02:08:29Z  ACCESS_DENIED    actor=RECIPIENT  canal=EMAIL  REVOKED
+  #37 2026-11-27T02:08:29Z  SHARE_REVOKED    actor=Ana Rojas  canal=EMAIL  Se firmó el contrato; ya no se necesita acceso
+  #30 2026-11-27T02:08:29Z  SHARE_ACCESSED   actor=RECIPIENT  canal=EMAIL  paula.fuentes@cliente-ficticio.test
+  #29 2026-11-27T02:08:29Z  SHARE_SENT       actor=Ana Rojas  canal=EMAIL  
 
 ▶ 11. La misma consulta vista por Bruno (MEMBER): solo ve sus acciones y sus documentos
-  ✔ HTTP 200 → 1 evento(s) visibles (su intento rechazado)
+  ✔ HTTP 200 → 3 evento(s) visibles (su intento rechazado)
 
 ▶ 12. Verificación de integridad de la cadena de hashes
-  ✔ HTTP 200 → {"valid":true,"checkedEvents":26}
+  ✔ HTTP 200 → {"valid":true,"checkedEvents":50}
 
 ▶ 13. P3 – Preguntas en lenguaje natural sobre la auditoría (modo determinista, sin API key)
   P: ¿Quién compartió el contrato ACME y por qué medio?
   (filtros: tipos de evento: SHARE_CREATED; documento(s): doc_contrato_acme)
-  Encontré 2 evento(s). Horas en America/Santiago:
-  - 26-11-2026, 2:31:28 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con paula.fuentes@cliente-ficticio.test por EMAIL [evt #16]
-  - 17-11-2026, 2:31:24 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con legal@acme-ficticia.test por EMAIL [evt #1]
+  Encontré 4 evento(s). Horas en America/Santiago:
+  - 26-11-2026, 11:08:34 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con paula.fuentes@cliente-ficticio.test por EMAIL [evt #40]
+  - 26-11-2026, 11:08:29 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con paula.fuentes@cliente-ficticio.test por EMAIL [evt #28]
+  - 26-11-2026, 11:02:53 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con paula.fuentes@cliente-ficticio.test por EMAIL [evt #16]
+  - 17-11-2026, 10:52:56 p. m.: Ana Rojas compartió «Contrato de servicios ACME Ltda. 2026» con legal@acme-ficticia.test por EMAIL [evt #1]
   P: ¿Qué accesos fueron denegados esta semana?
   (filtros: periodo: 2026-11-23 → ahora; tipos de evento: ACCESS_DENIED, SHARE_REJECTED)
-  Encontré 5 evento(s). Horas en America/Santiago:
-  - 26-11-2026, 2:31:29 p. m.: Destinatario del link (paula.fuentes@cliente-ficticio.test) acceso denegado a «Contrato de servicios ACME Ltda. 2026» por EMAIL — motivo: REVOKED [evt #26]
-  - 26-11-2026, 2:31:29 p. m.: Destinatario del link (Reunión con Globex (pantalla compartida)) acceso denegado a «Propuesta comercial Globex» por LINK — motivo: MAX_ACCESS_REACHED [evt #24]
-  - 26-11-2026, 2:31:29 p. m.: Destinatario del link (no identificado) acceso denegado a un link inválido — motivo: TOKEN_INVALID [evt #19]
-  - 26-11-2026, 2:31:28 p. m.: Bruno Díaz intentó compartir (rechazado) «Contrato de servicios ACME Ltda. 2026» por EMAIL — motivo: Documento CONFIDENTIAL: solo el dueño o un ADMIN pueden compartirlo [evt #15]
-  - 23-11-2026, 7:31:24 p. m.: Destinatario del link (directorio@holding-ficticio.test) acceso denegado a «Informe de ventas Q3 2026» por EMAIL — motivo: REVOKED [evt #11]
+  Encontré 13 evento(s). Horas en America/Santiago:
+  - 26-11-2026, 11:08:34 p. m.: Destinatario del link (paula.fuentes@cliente-ficticio.test) acceso denegado a «Contrato de servicios ACME Ltda. 2026» por EMAIL —motivo: REVOKED [evt #50]
+  - 26-11-2026, 11:08:34 p. m.: Destinatario del link (Reunión con Globex (pantalla compartida)) acceso denegado a «Propuesta comercial Globex» por LINK — motivo: MAX_ACCESS_REACHED [evt #48]
+  - 26-11-2026, 11:08:34 p. m.: Destinatario del link (no identificado) acceso denegado a un link inválido — motivo: TOKEN_INVALID [evt #43]
+  - 26-11-2026, 11:08:34 p. m.: Bruno Díaz intentó compartir (rechazado) «Contrato de servicios ACME Ltda. 2026» por EMAIL — motivo: Documento CONFIDENTIAL: soloel dueño o un ADMIN pueden compartirlo [evt #39]
+  - 26-11-2026, 11:08:29 p. m.: Destinatario del link (paula.fuentes@cliente-ficticio.test) acceso denegado a «Contrato de servicios ACME Ltda. 2026» por EMAIL —motivo: REVOKED [evt #38]
+  - 26-11-2026, 11:08:29 p. m.: Destinatario del link (Reunión con Globex (pantalla compartida)) acceso denegado a «Propuesta comercial Globex» por LINK — motivo: MAX_ACCESS_REACHED [evt #36]
+  - 26-11-2026, 11:08:29 p. m.: Destinatario del link (no identificado) acceso denegado a un link inválido — motivo: TOKEN_INVALID [evt #31]
+  - 26-11-2026, 11:08:29 p. m.: Bruno Díaz intentó compartir (rechazado) «Contrato de servicios ACME Ltda. 2026» por EMAIL — motivo: Documento CONFIDENTIAL: soloel dueño o un ADMIN pueden compartirlo [evt #27]
+  - 26-11-2026, 11:02:53 p. m.: Destinatario del link (paula.fuentes@cliente-ficticio.test) acceso denegado a «Contrato de servicios ACME Ltda. 2026» por EMAIL —motivo: REVOKED [evt #26]
+  - 26-11-2026, 11:02:53 p. m.: Destinatario del link (Reunión con Globex (pantalla compartida)) acceso denegado a «Propuesta comercial Globex» por LINK — motivo: MAX_ACCESS_REACHED [evt #24]
+  - 26-11-2026, 11:02:53 p. m.: Destinatario del link (no identificado) acceso denegado a un link inválido — motivo: TOKEN_INVALID [evt #19]
+  - 26-11-2026, 11:02:53 p. m.: Bruno Díaz intentó compartir (rechazado) «Contrato de servicios ACME Ltda. 2026» por EMAIL — motivo: Documento CONFIDENTIAL: soloel dueño o un ADMIN pueden compartirlo [evt #15]
+  - 24-11-2026, 3:52:56 a. m.: Destinatario del link (directorio@holding-ficticio.test) acceso denegado a «Informe de ventas Q3 2026» por EMAIL — motivo: REVOKED[evt #11]
   P: ¿Qué compartió Bruno por WhatsApp?
   (filtros: tipos de evento: SHARE_CREATED; canal: WHATSAPP; usuario(s): usr_bruno)
   Encontré 1 evento(s). Horas en America/Santiago:
-  - 18-11-2026, 2:31:24 p. m.: Bruno Díaz compartió «Propuesta comercial Globex» con +56911111111 por WHATSAPP [evt #4]
+  - 18-11-2026, 10:52:56 p. m.: Bruno Díaz compartió «Propuesta comercial Globex» con +56911111111 por WHATSAPP [evt #4]
 
 ▶ 14. Simulación de ataque: un DBA altera un evento directamente en la BD
   Intento directo de UPDATE (el trigger append-only lo bloquea):
   │ ERROR:  audit_events es append-only: UPDATE no permitido
-  │ CONTEXT:  PL/pgSQL function audit_events_block_mutation() line 3 at RAISE
-  El atacante desactiva el trigger y cambia el destinatario del evento #16…
-  ✔ alteración DETECTADA → {"valid":false,"firstInvalidEventId":16,"problem":"el contenido del evento fue modificado (hash recalculado distinto)"}
+  │ CONTEXTO:  función PL/pgSQL audit_events_block_mutation() en la línea 3 en RAISE
+  El atacante desactiva el trigger y cambia el destinatario del evento #40…
+  ✔ alteración DETECTADA → {"valid":false,"firstInvalidEventId":40,"problem":"elcontenido del evento fue modificado (hash recalculado distinto)"}
   Restaurando el valor original para dejar la demo limpia…
-  ✔ cadena nuevamente válida: {"valid":true,"checkedEvents":26}
+  ✔ cadena nuevamente válida: {"valid":true,"checkedEvents":50}
 
 Demo completa. Swagger: http://localhost:3000/docs

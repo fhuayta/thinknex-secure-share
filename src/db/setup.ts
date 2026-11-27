@@ -8,10 +8,7 @@ const DB_DIR = join(__dirname, '..', '..', 'db');
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 
-/**
- * Crea el esquema (idempotente), carga datos ficticios y, si la auditoría está vacía,
- * genera un pequeño historial (backdated) para que el asistente P3 tenga datos que consultar.
- */
+/** Aplica schema.sql + seed.sql. Si no hay audit_events, genera un historial de ejemplo. */
 export async function setupDatabase(pool: Pool, opts: { reset?: boolean; secret: string; log?: (m: string) => void }) {
   const log = opts.log ?? (() => undefined);
   if (opts.reset) {

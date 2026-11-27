@@ -3,7 +3,7 @@
 **Prueba técnica ThinkNex · Senior AI Engineer (RAG Oriented)**
 Autor: **Franz Huayta Quevedo** · Noviembre 2026
 
-> Una capa que se pone delante del sistema documental existente para **compartir documentos de forma segura** (links de un solo destinatario, con expiración, límite de aperturas y revocación) y dejar un **registro inmutable y verificable** de **quién compartió, cuándo y por qué medio**, y de lo que pasó después (aperturas, intentos fallidos, revocaciones). Incluye, como extra opcional, un **asistente que responde preguntas en lenguaje natural sobre la auditoría citando los eventos**.
+> Una capa que se pone delante del sistema documental existente para **compartir documentos de forma segura** (links de un solo destinatario, expiración **48 h** confirmada, revocación y —como propuesta— límite de aperturas y gobernanza por clasificación) y dejar un **registro inmutable y verificable** de **quién compartió, cuándo y por qué medio**, y de lo que pasó después. Incluye, como extra opcional, un **asistente que responde preguntas en lenguaje natural sobre la auditoría citando los eventos**.
 
 ---
 
@@ -16,6 +16,8 @@ Autor: **Franz Huayta Quevedo** · Noviembre 2026
 | **20 minutos** | [01 Análisis](docs/01-analisis.md) → [02 Diseño](docs/02-diseno.md) → [03 Modelo de datos](docs/03-modelo-datos.md) | Necesidad, preguntas, supuestos, riesgos, prioridades, arquitectura, flujos (diagramas Mermaid), decisiones (ADR) y modelo ER |
 | **Revisar el código** | [04 Prototipo](docs/04-prototipo.md) → `src/domain/` → `src/shares/` → `src/audit/` | Qué flujo implementé y por qué; la lógica de seguridad está en funciones puras y testeadas |
 | **Operarlo** | [05 Documentación](docs/05-documentacion.md) | Ejecución, configuración, decisiones, limitaciones, pendientes y verificación |
+| **Probarlo** | [06 Guía de pruebas](docs/06-guia-pruebas.md) | Paso a paso: demo.sh, Postman, Swagger y tests |
+| **Evidencia** | [07 Prueba de ejecución](docs/07-prueba-ejecucion.md) | Corrida real paso a paso: qué se esperaba, qué salió y por qué demuestra que funciona |
 
 Los diagramas están en Mermaid dentro de cada documento (GitHub, GitLab y VS Code los muestran como imágenes) y también **exportados como SVG** en [`docs/diagramas/`](docs/diagramas/), para abrirlos en cualquier navegador.
 
@@ -41,13 +43,14 @@ docker compose up -d --build     # 2. Postgres + API (esquema y datos ficticios 
 ./scripts/demo.sh --tamper       # 3. demo completa por consola
 ```
 
-Después: **Swagger en <http://localhost:3000/docs>** (botón *Authorize* → `demo-ana-legal`).
+La API sube en el **puerto 3000**. Swagger: <http://localhost:3000/docs> (botón *Authorize* → `demo-ana-legal`).
+Postman / guía paso a paso: [06-guia-pruebas.md](docs/06-guia-pruebas.md) (colección en [`postman/`](postman/)).
 Sin Docker, o para correr las pruebas: [05-documentacion.md](docs/05-documentacion.md#2-ejecución).
 
 ## Qué muestra la demo
 
-1. Bruno intenta compartir un contrato **CONFIDENTIAL** que no es suyo → **403**, y el intento **queda auditado**.
-2. Ana (dueña) lo comparte **por correo**; pide 100 h y 10 aperturas y la política lo **recorta a 24 h y 3** avisando por qué.
+1. Bruno intenta compartir un contrato **CONFIDENTIAL** que no es suyo → **403** (demo de la **propuesta** de clasificación; negocio confirmó que hoy no existe), y el intento **queda auditado**.
+2. Ana (dueña) lo comparte **por correo**; pide 100 h y 10 aperturas y la propuesta lo **recorta a 24 h y 3** avisando por qué (TTL de negocio confirmado: **48 h** por defecto).
 3. La destinataria abre el link desde su correo (simulado) → **200** con marca de agua "apertura 1/3".
 4. Un token inventado → **404** genérico; un link de 2 aperturas → **410** al tercer intento.
 5. Ana **revoca** → el link deja de funcionar al instante (**410**).
@@ -58,7 +61,7 @@ Sin Docker, o para correr las pruebas: [05-documentacion.md](docs/05-documentaci
 ## La solución en 6 ideas
 
 1. **El link es la credencial, pero nunca se guarda**: token aleatorio de 256 bits; en la BD solo su HMAC.
-2. **Seguridad según el documento**: rol + clasificación deciden quién comparte, por qué medio, por cuánto tiempo y cuántas veces.
+2. **TTL 48 h** (confirmado) y, como **propuesta**, rol + clasificación para quién comparte, por qué medio y con qué límites.
 3. **El medio es real**: en correo/WhatsApp el link va solo al destinatario; el remitente solo lo recibe si elige "LINK".
 4. **Todo queda registrado**, incluidos los intentos rechazados y los accesos fallidos.
 5. **La auditoría es evidencia**: append-only (trigger) + cadena de hashes verificable por API.
@@ -116,4 +119,4 @@ Son datos de prueba (en la BD solo se guarda su SHA-256). Todos los nombres, cor
 
 ## Sobre las preguntas a la contraparte
 
-Las preguntas para la contraparte de negocio están en [01-analisis.md](docs/01-analisis.md#2-preguntas-para-la-contraparte). La solución se construyó sobre **supuestos explícitos y justificados**, y cada uno indica qué cambiaría si la respuesta fuera otra.
+Detalle en [01-analisis.md](docs/01-analisis.md#2-preguntas-para-la-contraparte). Por WhatsApp (26/11/2026) se confirmó: **expiración 48 h** y que **no hay clasificación** que restrinja qué compartir; los límites de aperturas **aún no se han estudiado**. Esas respuestas quedaron incorporadas (TTL por defecto 48 h; clasificación y tope de aperturas como propuesta de diseño). El resto se cubre con supuestos justificados.

@@ -4,8 +4,8 @@ export type DenyReason = 'TOKEN_INVALID' | 'REVOKED' | 'EXPIRED' | 'MAX_ACCESS_R
 export type AccessDecision = { allowed: true } | { allowed: false; reason: DenyReason };
 
 /**
- * Decide si un link puede abrirse. Función pura (fácil de testear).
- * El orden importa: revocado > expirado > agotado, para que el motivo registrado sea el más relevante.
+ * Decide si un link puede abrirse.
+ * Orden: revocado > expirado > agotado (el motivo auditado es el más específico).
  */
 export function evaluateAccess(share: ShareState | null, now: Date): AccessDecision {
   if (!share) return { allowed: false, reason: 'TOKEN_INVALID' };

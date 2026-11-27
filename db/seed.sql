@@ -1,4 +1,4 @@
--- Datos ficticios. Las API keys de demo NO se guardan: solo su SHA-256.
+-- Seed de demo. Las API keys se guardan solo como SHA-256.
 INSERT INTO users (id, name, email, role, area, api_key_hash) VALUES
   ('usr_ana',   'Ana Rojas',    'ana.rojas@ejemplo-thinknex.test',    'MEMBER',  'LEGAL',        encode(sha256('demo-ana-legal'::bytea), 'hex')),
   ('usr_bruno', 'Bruno Díaz',   'bruno.diaz@ejemplo-thinknex.test',   'MEMBER',  'VENTAS',       encode(sha256('demo-bruno-ventas'::bytea), 'hex')),

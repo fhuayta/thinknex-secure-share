@@ -1,7 +1,7 @@
 {
   "name": "thinknex-secure-share",
   "version": "1.0.0",
-  "description": "Prototipo: compartir documentos de forma segura con trazabilidad (prueba técnica ThinkNex)",
+  "description": "API de compartición segura de documentos con trazabilidad",
   "author": "Franz Huayta Quevedo",
   "license": "UNLICENSED",
   "private": true,

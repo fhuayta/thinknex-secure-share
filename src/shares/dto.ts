@@ -19,11 +19,11 @@ export class CreateShareDto {
   @IsOptional() @IsString() @Length(1, 120)
   recipientName?: string;
 
-  @ApiProperty({ example: 'Revisión del contrato antes de la firma', description: 'Motivo de negocio (queda en la auditoría)' })
+  @ApiProperty({ example: 'Revisión del contrato antes de la firma', description: 'Motivo de negocio' })
   @IsString() @Length(5, 300)
   purpose: string;
 
-  @ApiPropertyOptional({ example: 24, description: 'Horas de vigencia. Se recorta al máximo permitido por clasificación.' })
+  @ApiPropertyOptional({ example: 24, description: 'Horas de vigencia (se aplica el tope de política)' })
   @IsOptional() @IsInt() @Min(1) @Max(24 * 30)
   expiresInHours?: number;
 
@@ -39,7 +39,7 @@ export class RevokeShareDto {
 }
 
 export class AskAuditDto {
-  @ApiProperty({ example: '¿Quién compartió el contrato ACME esta semana y por qué medio?' })
+  @ApiProperty({ example: '¿Qué compartió Ana por correo esta semana?' })
   @IsString() @Length(3, 500)
   question: string;
 }

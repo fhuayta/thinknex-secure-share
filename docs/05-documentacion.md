@@ -15,9 +15,9 @@ docker compose up -d --build       # Postgres + API; esquema y datos ficticios s
 ./scripts/demo.sh --tamper         # recorrido completo (incluye la simulación de alteración)
 ```
 
-Swagger: <http://localhost:3000/docs>. Para empezar de cero: `docker compose down -v`.
+La API escucha en el **puerto 3000** (`PORT=3000`). Swagger: <http://localhost:3000/docs>. Para empezar de cero: `docker compose down -v`.
 
-> Si el puerto 5432 o 3000 ya está en uso, cambiar el lado izquierdo de `ports` en `docker-compose.yml` (y `API=http://localhost:<puerto>` al correr la demo).
+> Si el puerto **3000** (API) o **5432** (Postgres) ya está en uso: en Compose cambia el lado izquierdo de `ports` en `docker-compose.yml` (p. ej. `"3001:3000"`) y usa `API=http://localhost:3001` en la demo / Postman. Sin Compose, cambia `PORT` y `PUBLIC_BASE_URL` en `.env`.
 
 ### Opción B · Local, sin Docker
 
@@ -26,10 +26,10 @@ createdb thinknex                                   # con un usuario de Postgres
 ./scripts/init-env.sh                               # luego ajustar DATABASE_URL en .env
 npm ci && npm run build
 set -a && . ./.env && set +a && npm start           # crea el esquema y carga los datos al arrancar
-./scripts/demo.sh                                   # en otra terminal; con --tamper exportar PSQL o DATABASE_URL
+./scripts/demo.sh --tamper                          # en otra terminal; el tamper usa DATABASE_URL del .env si no hay contenedor db
 ```
 
-Reiniciar los datos: `set -a && . ./.env && set +a && npm run db:setup -- --reset` (y reiniciar la API).
+La API queda en **http://localhost:3000** (mismo puerto por defecto). Reiniciar los datos: `set -a && . ./.env && set +a && npm run db:setup -- --reset` (y reiniciar la API).
 
 ### Pruebas
 
@@ -46,11 +46,12 @@ Todo por variables de entorno (ver [`.env.example`](../.env.example)). **No hay 
 
 | Variable | Para qué | Por defecto |
 |---|---|---|
+| `PORT` | Puerto HTTP de la API | **3000** |
 | `DATABASE_URL` | Conexión a Postgres | — (obligatoria) |
 | `SHARE_TOKEN_SECRET` | Secreto del HMAC de los tokens (≥ 32 caracteres) | — (obligatoria; la API no arranca con el valor de ejemplo) |
-| `PUBLIC_BASE_URL` | Base de los links que se envían | `http://localhost:3000` |
-| `SHARE_DEFAULT_TTL_HOURS` / `SHARE_MAX_TTL_HOURS` / `SHARE_CONFIDENTIAL_MAX_TTL_HOURS` | Vigencia de los links | 72 / 168 / 24 |
-| `SHARE_DEFAULT_MAX_ACCESS` | Aperturas por defecto | 5 (CONFIDENTIAL: máx. 3) |
+| `PUBLIC_BASE_URL` | Base de los links que se envían (debe coincidir con host:puerto públicos) | `http://localhost:3000` |
+| `SHARE_DEFAULT_TTL_HOURS` / `SHARE_MAX_TTL_HOURS` / `SHARE_CONFIDENTIAL_MAX_TTL_HOURS` | Vigencia de los links (48 h confirmado por negocio; tope CONFIDENTIAL = propuesta) | 48 / 168 / 24 |
+| `SHARE_DEFAULT_MAX_ACCESS` | Aperturas por defecto (propuesta; negocio aún no estudió límites) | 5 (CONFIDENTIAL: máx. 3) |
 | `ENABLE_DEV_OUTBOX` | Expone `GET /dev/outbox` para la demo | `true` en el ejemplo |
 | `APP_TIMEZONE` | Zona horaria para mostrar fechas (en BD todo es UTC) | `America/Santiago` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | P3 opcional: redacción con LLM | vacío / `gpt-4o-mini` |
@@ -64,7 +65,7 @@ El detalle y las alternativas están en [02-diseno.md › Decisiones](02-diseno.
 2. **Token opaco de 256 bits + HMAC en BD** (no JWT): revocación inmediata y una BD filtrada no expone links.
 3. **Auditoría append-only + cadena de hashes** verificable por API.
 4. **Strategy por canal + outbox**: medios simulados hoy, intercambiables mañana.
-5. **Reglas por clasificación**, con recorte informado en vez de rechazo.
+5. **TTL 48 h** (confirmado) y **reglas por clasificación como propuesta** (negocio confirmó que hoy no hay clasificación restrictiva), con recorte informado.
 6. **Respuestas genéricas** al destinatario; el motivo real queda en la auditoría.
 7. **P3 RAG acotado**: retrieval estructurado filtrado por permisos, determinista sin API key, LLM opcional con citas.
 
@@ -78,7 +79,7 @@ El detalle y las alternativas están en [02-diseno.md › Decisiones](02-diseno.
 - **Sin rate limiting** en `/s/:token`.
 - **El destinatario no se autentica**: quien tenga el link (vigente) puede abrirlo; se mitiga con expiración, límite y revocación.
 - **P3**: el parser entiende un conjunto acotado de expresiones en español (hoy, ayer, esta semana, semana pasada, este mes, últimos N días, fechas ISO; tipos de evento; canales; nombres de usuarios y documentos). Sin `OPENAI_API_KEY` la respuesta es un listado con plantilla, no prosa.
-- **Las preguntas a la contraparte quedaron formuladas** y la solución se basa en los supuestos de [01-analisis.md](01-analisis.md#3-supuestos).
+- **Contraparte (26/11/2026)**: confirmó TTL **48 h** e indicó que **no hay clasificación** restrictiva ni límites de aperturas estudiados. El resto sigue en supuestos; ver [01-analisis.md](01-analisis.md#2-preguntas-para-la-contraparte).
 
 ## 6. Pendientes
 

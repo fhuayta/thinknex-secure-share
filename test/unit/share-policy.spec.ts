@@ -7,7 +7,7 @@ const carla: User = { id: 'usr_carla', name: 'Carla', email: 'c@x.test', role: '
 const diego: User = { id: 'usr_diego', name: 'Diego', email: 'd@x.test', role: 'AUDITOR', area: 'CUMPLIMIENTO' };
 const doc = (classification: DocumentMeta['classification']): DocumentMeta =>
   ({ id: 'd', externalRef: 'X', title: 'T', classification, area: 'LEGAL', ownerId: 'usr_ana' });
-const limits = { defaultTtlHours: 72, maxTtlHours: 168, confidentialMaxTtlHours: 24 };
+const limits = { defaultTtlHours: 48, maxTtlHours: 168, confidentialMaxTtlHours: 24 };
 
 describe('Política de compartición', () => {
   it('CONFIDENTIAL: solo dueño o ADMIN', () => {
@@ -30,7 +30,7 @@ describe('Política de compartición', () => {
   it('la expiración se recorta según clasificación', () => {
     expect(resolveTtlHours(doc('CONFIDENTIAL'), 100, limits)).toBe(24);
     expect(resolveTtlHours(doc('INTERNAL'), 500, limits)).toBe(168);
-    expect(resolveTtlHours(doc('PUBLIC'), undefined, limits)).toBe(72);
+    expect(resolveTtlHours(doc('PUBLIC'), undefined, limits)).toBe(48);
   });
   it('revocar: quien compartió, dueño o ADMIN', () => {
     expect(canRevoke(bruno, { sharedBy: 'usr_bruno' }, doc('PUBLIC'))).toBe(true);

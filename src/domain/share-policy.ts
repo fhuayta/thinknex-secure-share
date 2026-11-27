@@ -29,7 +29,6 @@ export function canShare(user: User, doc: DocumentMeta): PolicyResult {
 
 /** Reglas extra por clasificación sobre el canal elegido. */
 export function canUseChannel(doc: DocumentMeta, channel: Channel): PolicyResult {
-  // Un link "suelto" (LINK) no tiene destinatario verificable: no se permite para confidenciales.
   if (doc.classification === 'CONFIDENTIAL' && channel === 'LINK') {
     return { ok: false, reason: 'Documento CONFIDENTIAL: debe enviarse a un destinatario concreto (EMAIL o WHATSAPP), no como LINK suelto' };
   }
@@ -46,7 +45,7 @@ export interface TtlLimits {
   confidentialMaxTtlHours: number;
 }
 
-/** Expiración efectiva: se recorta al máximo permitido por clasificación (nunca se rechaza por pedir de más). */
+/** TTL efectivo: min(solicitado, tope por clasificación). */
 export function resolveTtlHours(doc: DocumentMeta, requested: number | undefined, limits: TtlLimits): number {
   const cap = doc.classification === 'CONFIDENTIAL' ? limits.confidentialMaxTtlHours : limits.maxTtlHours;
   const wanted = requested ?? limits.defaultTtlHours;

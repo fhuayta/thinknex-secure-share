@@ -17,12 +17,7 @@ const VERB: Record<string, string> = {
 
 type EventView = Awaited<ReturnType<AuditService['find']>>[number];
 
-/**
- * P3 – Asistente de auditoría (RAG acotado y de solo lectura).
- * 1) Retrieval: la pregunta se traduce a filtros y se consultan SOLO los eventos que el usuario puede ver.
- * 2) Generación: por defecto, plantilla determinista con citas [evt #id];
- *    si hay OPENAI_API_KEY, un LLM redacta la respuesta usando únicamente esos eventos.
- */
+/** Pregunta NL → filtros → eventos permitidos → respuesta con citas [evt #id]. */
 @Injectable()
 export class AuditAssistantService {
   private readonly logger = new Logger('AuditAssistant');

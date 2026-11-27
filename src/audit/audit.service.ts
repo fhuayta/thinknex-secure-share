@@ -42,8 +42,7 @@ export async function appendAuditEvent(client: Queryable, e: NewAuditEvent): Pro
   const prevHash: string = last.rows[0]?.hash ?? GENESIS_HASH;
   const idRes = await client.query(`SELECT nextval('audit_events_id_seq') AS id`);
   const id = Number(idRes.rows[0].id);
-  // Precisión de milisegundos para que el ISO recalculado desde la BD sea idéntico.
-  const occurredAt = new Date(Math.floor((e.occurredAt ?? new Date()).getTime()));
+  const occurredAt = new Date(Math.floor((e.occurredAt ?? new Date()).getTime())); // truncar a ms
   const fields = {
     id,
     eventType: e.eventType,

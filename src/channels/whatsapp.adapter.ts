@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { Queryable } from '../db/database.service';
 import { ChannelAdapter, DeliveryResult, fmtDate, ShareMessage, writeOutbox } from './channel-adapter';
 
-/** WhatsApp SIMULADO. En producción: WhatsApp Business Cloud API con plantilla aprobada. */
+/** Canal WhatsApp (mock). Prod: WhatsApp Business Cloud API + plantilla aprobada. */
 export class WhatsAppChannelAdapter implements ChannelAdapter {
   readonly channel = 'WHATSAPP' as const;
   private readonly logger = new Logger('WhatsAppChannel');

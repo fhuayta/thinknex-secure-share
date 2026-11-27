@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { Queryable } from '../db/database.service';
 import { ChannelAdapter, DeliveryResult, fmtDate, ShareMessage, writeOutbox } from './channel-adapter';
 
-/** Email SIMULADO: escribe en channel_outbox. En producción: SES / SendGrid / SMTP corporativo. */
+/** Canal email (mock → channel_outbox). Prod: SES / SendGrid / SMTP. */
 export class EmailChannelAdapter implements ChannelAdapter {
   readonly channel = 'EMAIL' as const;
   private readonly logger = new Logger('EmailChannel');

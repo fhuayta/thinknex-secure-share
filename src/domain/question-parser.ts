@@ -1,9 +1,8 @@
 import { AuditEventType, Channel } from './types';
 
 /**
- * P3 – Parser determinista de preguntas en lenguaje natural sobre la auditoría.
- * Convierte la pregunta en filtros estructurados (fase "retrieval" del RAG).
- * No necesita ningún modelo ni API key.
+ * Parser determinista de preguntas en español sobre la auditoría.
+ * Devuelve filtros estructurados (fechas, tipo, canal, documento, usuario).
  */
 export interface Catalog {
   documents: { id: string; title: string; externalRef: string }[];

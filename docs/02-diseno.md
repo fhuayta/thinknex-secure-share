@@ -47,7 +47,7 @@ flowchart LR
 | Componente | Responsabilidad | Archivo |
 |---|---|---|
 | `ApiKeyGuard` | Identifica al usuario interno (simulado con API key; solo se guarda su SHA-256). | `src/auth/api-key.guard.ts` |
-| Políticas de dominio | Reglas puras y testeables: quién comparte qué, canal permitido, TTL máximo, quién revoca, quién ve toda la auditoría. | `src/domain/share-policy.ts` |
+| Políticas de dominio | Reglas puras: TTL (48 h por defecto), quién comparte qué / canal (propuesta por clasificación), quién revoca, quién ve la auditoría. | `src/domain/share-policy.ts` |
 | `evaluateAccess` | Decide si un link puede abrirse: revocado > expirado > agotado. | `src/domain/access-policy.ts` |
 | Token | Genera el token (256 bits) y su HMAC-SHA256. El token solo viaja en el link. | `src/domain/token.ts` |
 | `SharesService` | Orquesta crear, abrir, revocar y listar. Transacciones e incremento atómico de aperturas. | `src/shares/shares.service.ts` |
@@ -159,8 +159,8 @@ flowchart LR
 **ADR-04 · El link solo vuelve al remitente si el medio es LINK.**
 En EMAIL/WHATSAPP el link va únicamente al destinatario, así el remitente no puede reenviarlo por otra vía sin dejar rastro. Esto hace que el "medio" registrado sea real.
 
-**ADR-05 · Reglas por clasificación.**
-CONFIDENTIAL: solo dueño/ADMIN, máx. 24 h, máx. 3 aperturas, no se permite LINK suelto. Si el usuario pide más, **se recorta y se informa** (`policyAdjustments`) en vez de fallar, para no frenar al negocio.
+**ADR-05 · TTL 48 h (confirmado) y reglas por clasificación (propuesta).**
+*Contexto*: la contraparte confirmó expiración de **48 h** y que **hoy no existe** clasificación que restrinja qué compartir; el límite de aperturas aún no se ha estudiado. *Decisión*: TTL por defecto **48 h**. Además, el prototipo propone etiquetas PUBLIC/INTERNAL/CONFIDENTIAL con reglas de endurecimiento (CONFIDENTIAL: solo dueño/ADMIN, máx. 24 h, máx. 3 aperturas, sin LINK suelto). Si el usuario pide más, **se recorta y se informa** (`policyAdjustments`). *Consecuencias*: el mínimo confirmado queda cubierto; la clasificación es gobernanza opcional lista para activar cuando negocio la adopte.
 
 **ADR-06 · Respuestas genéricas al destinatario.**
 404 "Enlace no válido" / 410 "ya no está disponible", sin decir si fue revocado o expiró. El motivo real queda en la auditoría (`ACCESS_DENIED.reason`).

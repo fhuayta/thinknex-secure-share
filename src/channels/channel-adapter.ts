@@ -21,8 +21,7 @@ export interface DeliveryResult {
 }
 
 /**
- * Patrón Strategy: un adaptador por medio de envío. Agregar SMS, Teams o Slack
- * es crear una clase nueva y registrarla, sin tocar el servicio de shares.
+ * Adaptador por canal de entrega. Agregar SMS/Teams/Slack = nueva clase + registro.
  */
 export interface ChannelAdapter {
   readonly channel: Channel;

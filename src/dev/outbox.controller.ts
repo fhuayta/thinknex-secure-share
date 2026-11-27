@@ -4,8 +4,8 @@ import { APP_CONFIG, AppConfig } from '../config';
 import { DatabaseService } from '../db/database.service';
 
 /**
- * Bandeja SIMULADA de los proveedores de email/WhatsApp: permite "ver" lo que recibió el destinatario.
- * Solo existe con ENABLE_DEV_OUTBOX=true (demo). En producción no se expone.
+ * Outbox de demo: mensajes que los adaptadores de canal escribieron.
+ * Solo con ENABLE_DEV_OUTBOX=true; no exponer en producción.
  */
 @ApiTags('demo')
 @Controller('dev/outbox')
@@ -13,7 +13,7 @@ export class OutboxController {
   constructor(@Inject(APP_CONFIG) private readonly config: AppConfig, private readonly db: DatabaseService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Solo demo: mensajes que los canales simulados "enviaron"' })
+  @ApiOperation({ summary: 'Listar mensajes del outbox (solo si ENABLE_DEV_OUTBOX=true)' })
   @ApiQuery({ name: 'recipient', required: false })
   async list(@Query('recipient') recipient?: string) {
     if (!this.config.enableDevOutbox) throw new NotFoundException();

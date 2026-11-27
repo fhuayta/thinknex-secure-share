@@ -3,11 +3,7 @@ import { createHash } from 'crypto';
 import { DatabaseService } from '../db/database.service';
 import { User } from '../domain/types';
 
-/**
- * Autenticación SIMULADA para el prototipo: cada usuario ficticio tiene una API key
- * (header X-API-Key). En la BD solo está su SHA-256. En producción esto se reemplaza por
- * el SSO/IdP corporativo (OIDC) y el guard leería el JWT.
- */
+/** Guard X-API-Key (hash SHA-256 en BD). Sustituible por OIDC/SAML. */
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
   constructor(private readonly db: DatabaseService) {}

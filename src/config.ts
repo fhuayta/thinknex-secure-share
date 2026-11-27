@@ -1,4 +1,4 @@
-/** Configuración leída SOLO desde variables de entorno (sin secretos en el código). */
+/** Configuración leída desde variables de entorno. */
 export interface AppConfig {
   port: number;
   publicBaseUrl: string;
@@ -34,7 +34,7 @@ export function loadConfig(): AppConfig {
     publicBaseUrl: (process.env.PUBLIC_BASE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
     databaseUrl,
     shareTokenSecret: secret,
-    defaultTtlHours: num('SHARE_DEFAULT_TTL_HOURS', 72),
+    defaultTtlHours: num('SHARE_DEFAULT_TTL_HOURS', 48),
     maxTtlHours: num('SHARE_MAX_TTL_HOURS', 168),
     confidentialMaxTtlHours: num('SHARE_CONFIDENTIAL_MAX_TTL_HOURS', 24),
     defaultMaxAccess: num('SHARE_DEFAULT_MAX_ACCESS', 5),
