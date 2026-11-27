@@ -15,7 +15,9 @@ docker compose up -d --build       # Postgres + API; esquema y datos ficticios s
 ./scripts/demo.sh --tamper         # recorrido completo (incluye la simulación de alteración)
 ```
 
-La API escucha en el **puerto 3000** (`PORT=3000`). Swagger: <http://localhost:3000/docs>. Para empezar de cero: `docker compose down -v`.
+La API escucha en el **puerto 3000** (`PORT=3000`). Swagger local: <http://localhost:3000/docs>. Para empezar de cero: `docker compose down -v`.
+
+**Demo de presentación (en vivo):** [https://demo-thinknex.franzhuayta.uno](https://demo-thinknex.franzhuayta.uno) · Health: [/health](https://demo-thinknex.franzhuayta.uno/health) · Swagger: [/docs](https://demo-thinknex.franzhuayta.uno/docs). Postman: [`postman/ThinkNex-Demo-Online.postman_collection.json`](../postman/ThinkNex-Demo-Online.postman_collection.json). En esa instancia `ENABLE_DEV_OUTBOX=true` (EMAIL → outbox → abrir link); también se puede usar canal `LINK` (la respuesta trae el URL).
 
 > Si el puerto **3000** (API) o **5432** (Postgres) ya está en uso: en Compose cambia el lado izquierdo de `ports` en `docker-compose.yml` (p. ej. `"3001:3000"`) y usa `API=http://localhost:3001` en la demo / Postman. Sin Compose, cambia `PORT` y `PUBLIC_BASE_URL` en `.env`.
 

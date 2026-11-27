@@ -10,12 +10,20 @@ import { OutboxController } from './dev/outbox.controller';
 import { DOCUMENT_SOURCE, MockDocumentSource } from './documents/document-source';
 import { DocumentsController } from './documents/documents.controller';
 import { DocumentsService } from './documents/documents.service';
+import { HealthController } from './health/health.controller';
 import { AccessController } from './shares/access.controller';
 import { SharesController } from './shares/shares.controller';
 import { SharesService } from './shares/shares.service';
 
 @Module({
-  controllers: [DocumentsController, SharesController, AccessController, AuditController, OutboxController],
+  controllers: [
+    HealthController,
+    DocumentsController,
+    SharesController,
+    AccessController,
+    AuditController,
+    OutboxController,
+  ],
   providers: [
     { provide: APP_CONFIG, useFactory: loadConfig },
     { provide: DOCUMENT_SOURCE, useClass: MockDocumentSource },

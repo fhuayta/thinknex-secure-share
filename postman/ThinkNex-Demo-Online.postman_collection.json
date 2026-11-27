@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "ThinkNex – Demo de presentación",
+    "description": "Colección contra la **demo de presentación** (instancia pública).\n\nHost: https://demo-thinknex.franzhuayta.uno\nSwagger: https://demo-thinknex.franzhuayta.uno/docs\nHealth: https://demo-thinknex.franzhuayta.uno/health\n\nURLs fijas a esa instancia (no hace falta environment).\n\nKeys:\n- demo-ana-legal\n- demo-bruno-ventas\n- demo-diego-auditor\n\nFlujo: 00 Health → 01 Me/Documentos → 02 Compartir EMAIL → 03 Outbox (token) → Abrir link → Revocar → Auditoría.\nAlternativa: POST Bruno LINK (la respuesta trae `link`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "shareId", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "recipient", "value": "paula.fuentes@cliente-ficticio.test" }
+  ],
+  "item": [
+    {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://demo-thinknex.franzhuayta.uno/health",
+            "description": "Liveness + ping Postgres. Esperado 200: { status: ok, database: up }."
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Auth y documentos",
+      "item": [
+        {
+          "name": "GET /me (Ana)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "demo-ana-legal" }],
+            "url": "https://demo-thinknex.franzhuayta.uno/me"
+          }
+        },
+        {
+          "name": "GET /documents (Ana)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "demo-ana-legal" }],
+            "url": "https://demo-thinknex.franzhuayta.uno/documents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Compartir",
+      "item": [
+        {
+          "name": "POST /shares – Bruno rechazado (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "demo-bruno-ventas" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_contrato_acme\",\n  \"channel\": \"EMAIL\",\n  \"recipient\": \"amigo@externo.test\",\n  \"purpose\": \"Quiero mostrarle el contrato\"\n}"
+            },
+            "url": "https://demo-thinknex.franzhuayta.uno/shares",
+            "description": "Esperado 403."
+          }
+        },
+        {
+          "name": "POST /shares – Ana EMAIL (contrato ACME)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.shareId) pm.collectionVariables.set('shareId', j.shareId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "demo-ana-legal" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_contrato_acme\",\n  \"channel\": \"EMAIL\",\n  \"recipient\": \"paula.fuentes@cliente-ficticio.test\",\n  \"recipientName\": \"Paula Fuentes\",\n  \"purpose\": \"Revisión final del contrato antes de la firma\",\n  \"expiresInHours\": 24,\n  \"maxAccess\": 3\n}"
+            },
+            "url": "https://demo-thinknex.franzhuayta.uno/shares",
+            "description": "201; link=null (EMAIL). El token está en GET /dev/outbox (siguiente carpeta)."
+          }
+        },
+        {
+          "name": "POST /shares – Bruno LINK (para abrir/revocar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.shareId) pm.collectionVariables.set('shareId', j.shareId);",
+                  "  if (j.link) {",
+                  "    const m = String(j.link).match(/\\/s\\/([^/?#]+)/);",
+                  "    if (m) pm.collectionVariables.set('token', m[1]);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "demo-bruno-ventas" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentId\": \"doc_propuesta_globex\",\n  \"channel\": \"LINK\",\n  \"recipient\": \"cliente-globex-ref\",\n  \"recipientName\": \"Contacto Globex\",\n  \"purpose\": \"Enviar propuesta por link\",\n  \"maxAccess\": 2\n}"
+            },
+            "url": "https://demo-thinknex.franzhuayta.uno/shares",
+            "description": "Canal LINK: la respuesta incluye `link`. Los Tests guardan token y shareId."
+          }
+        },
+        {
+          "name": "GET /shares",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "demo-ana-legal" }],
+            "url": "https://demo-thinknex.franzhuayta.uno/shares"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Outbox y acceso público",
+      "item": [
+        {
+          "name": "GET /dev/outbox",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const rows = pm.response.json();",
+                  "  const hit = (rows || []).find(r => r.recipient === pm.collectionVariables.get('recipient')) || (rows || [])[0];",
+                  "  if (hit && hit.body) {",
+                  "    const m = String(hit.body).match(/\\/s\\/([A-Za-z0-9_-]{43})/);",
+                  "    if (m) pm.collectionVariables.set('token', m[1]);",
+                  "    if (hit.shareId) pm.collectionVariables.set('shareId', hit.shareId);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://demo-thinknex.franzhuayta.uno/dev/outbox?recipient=paula.fuentes@cliente-ficticio.test",
+            "description": "Bandeja simulada en el demo online (ENABLE_DEV_OUTBOX=true). Extrae token del body a la variable `token`."
+          }
+        },
+        {
+          "name": "GET /s/:token – Abrir link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://demo-thinknex.franzhuayta.uno/s/{{token}}",
+            "description": "Sin API key. Tras EMAIL: ejecutar outbox antes. Tras LINK: el token ya viene del POST."
+          }
+        },
+        {
+          "name": "GET /s/:token – Token inventado (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://demo-thinknex.franzhuayta.uno/s/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "description": "Esperado 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Revocar",
+      "item": [
+        {
+          "name": "POST /shares/:id/revoke",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "demo-bruno-ventas" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Cierre de prueba en demo online\"\n}"
+            },
+            "url": "https://demo-thinknex.franzhuayta.uno/shares/{{shareId}}/revoke",
+            "description": "Usa shareId (preferible el del LINK de Bruno). Luego abrir el token → 410."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Auditoría",
+      "item": [
+        {
+          "name": "GET /audit (Diego)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "demo-diego-auditor" }],
+            "url": "https://demo-thinknex.franzhuayta.uno/audit?documentId=doc_contrato_acme&limit=50"
+          }
+        },
+        {
+          "name": "GET /audit/verify (Diego)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "demo-diego-auditor" }],
+            "url": "https://demo-thinknex.franzhuayta.uno/audit/verify"
+          }
+        },
+        {
+          "name": "POST /audit/ask (Diego)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "demo-diego-auditor" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"¿Qué compartió Ana por correo esta semana?\"\n}"
+            },
+            "url": "https://demo-thinknex.franzhuayta.uno/audit/ask"
+          }
+        }
+      ]
+    }
+  ]
+}

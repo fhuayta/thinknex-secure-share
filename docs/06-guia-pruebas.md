@@ -1,6 +1,11 @@
 # 06 · Guía de pruebas (paso a paso)
 
-Tres formas de probar el prototipo. La API debe estar en **http://localhost:3000**.
+Tres formas de probar el prototipo en local, o contra el **demo online**.
+
+| Entorno | URL |
+|---|---|
+| Local | http://localhost:3000 · Swagger `/docs` |
+| **Demo de presentación** | [https://demo-thinknex.franzhuayta.uno](https://demo-thinknex.franzhuayta.uno) · [Health](https://demo-thinknex.franzhuayta.uno/health) · [Swagger](https://demo-thinknex.franzhuayta.uno/docs) |
 
 ## 0. Antes de empezar
 
@@ -48,14 +53,15 @@ Detalle de cada paso: [04-prototipo.md §3](04-prototipo.md#3-recorrido-de-la-de
 
 Archivos:
 
-- [`postman/ThinkNex-Secure-Share.postman_collection.json`](../postman/ThinkNex-Secure-Share.postman_collection.json)
-- [`postman/ThinkNex-Local.postman_environment.json`](../postman/ThinkNex-Local.postman_environment.json) (opcional)
+- **Presentación (recomendado para evaluadores):** [`postman/ThinkNex-Demo-Online.postman_collection.json`](../postman/ThinkNex-Demo-Online.postman_collection.json) — URLs fijas a `https://demo-thinknex.franzhuayta.uno` (sin environment; incluye `/health` y `/dev/outbox`).
+- Local: [`postman/ThinkNex-Secure-Share.postman_collection.json`](../postman/ThinkNex-Secure-Share.postman_collection.json)
+- Entorno local (opcional): [`postman/ThinkNex-Local.postman_environment.json`](../postman/ThinkNex-Local.postman_environment.json)
 
 ### Importar
 
 1. Abre Postman → **Import**.
-2. Selecciona los dos JSON de la carpeta `postman/`.
-3. Activa el entorno **ThinkNex Local** (arriba a la derecha), o usa las variables de la colección (`baseUrl` = `http://localhost:3000`, `apiKey` = `demo-ana-legal`).
+2. Para el demo público: importa solo `ThinkNex-Demo-Online.postman_collection.json` y ejecuta las carpetas en orden.
+3. Para local: importa la colección local (+ entorno **ThinkNex Local** si quieres); `baseUrl` = `http://localhost:3000`.
 
 ### Orden de ejecución
 

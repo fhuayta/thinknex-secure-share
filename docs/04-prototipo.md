@@ -25,6 +25,7 @@ El asistente en lenguaje natural (P3) es un **extra opcional**, pequeño y aisla
 | P2 | Consultar auditoría por documento, usuario, fechas, tipo, canal o share | `GET /audit` | ✅ |
 | P2 | Verificar integridad de la cadena | `GET /audit/verify` | ✅ |
 | P3 | Preguntas en lenguaje natural con citas (sin API key por defecto) | `POST /audit/ask` | ✅ opcional |
+| — | Health (liveness + ping Postgres) | `GET /health` | ✅ |
 | — | Swagger (documentación interactiva) | `GET /docs` | ✅ |
 
 Usuarios ficticios (auth simulada con el header `X-API-Key`):

@@ -11,7 +11,7 @@ Autor: **Franz Huayta Quevedo** · Noviembre 2026
 
 | Si tienes… | Lee / ejecuta | Qué vas a encontrar |
 |---|---|---|
-| **2 minutos** | Este README, [`docs/demo-salida.txt`](docs/demo-salida.txt) y [`docs/diagramas/01-arquitectura.svg`](docs/diagramas/01-arquitectura.svg) | La idea completa y la salida real de la demo, sin instalar nada |
+| **2 minutos** | Este README, [Swagger online](https://demo-thinknex.franzhuayta.uno/docs), [`docs/demo-salida.txt`](docs/demo-salida.txt) y [`docs/diagramas/01-arquitectura.svg`](docs/diagramas/01-arquitectura.svg) | La idea completa y la API en vivo, sin instalar nada |
 | **10 minutos** | El [Inicio rápido](#inicio-rápido-3-comandos) | La demo de punta a punta en tu máquina, incluida la detección de una alteración en la auditoría |
 | **20 minutos** | [01 Análisis](docs/01-analisis.md) → [02 Diseño](docs/02-diseno.md) → [03 Modelo de datos](docs/03-modelo-datos.md) | Necesidad, preguntas, supuestos, riesgos, prioridades, arquitectura, flujos (diagramas Mermaid), decisiones (ADR) y modelo ER |
 | **Revisar el código** | [04 Prototipo](docs/04-prototipo.md) → `src/domain/` → `src/shares/` → `src/audit/` | Qué flujo implementé y por qué; la lógica de seguridad está en funciones puras y testeadas |
@@ -43,8 +43,22 @@ docker compose up -d --build     # 2. Postgres + API (esquema y datos ficticios 
 ./scripts/demo.sh --tamper       # 3. demo completa por consola
 ```
 
-La API sube en el **puerto 3000**. Swagger: <http://localhost:3000/docs> (botón *Authorize* → `demo-ana-legal`).
-Postman / guía paso a paso: [06-guia-pruebas.md](docs/06-guia-pruebas.md) (colección en [`postman/`](postman/)).
+La API local sube en el **puerto 3000**. Health: <http://localhost:3000/health> · Swagger: <http://localhost:3000/docs> (botón *Authorize* → `demo-ana-legal`).
+
+### Demo de presentación (en vivo)
+
+Instancia pública para revisar la API **sin instalar nada**:
+
+| Qué | URL |
+|---|---|
+| Base | [https://demo-thinknex.franzhuayta.uno](https://demo-thinknex.franzhuayta.uno) |
+| Health | [https://demo-thinknex.franzhuayta.uno/health](https://demo-thinknex.franzhuayta.uno/health) |
+| Swagger | [https://demo-thinknex.franzhuayta.uno/docs](https://demo-thinknex.franzhuayta.uno/docs) |
+| Postman (URLs fijas a esa instancia) | [`postman/ThinkNex-Demo-Online.postman_collection.json`](postman/ThinkNex-Demo-Online.postman_collection.json) |
+
+`ENABLE_DEV_OUTBOX=true` en ese entorno: el flujo EMAIL → outbox → abrir link funciona igual que en local.  
+Postman local + guía: [06-guia-pruebas.md](docs/06-guia-pruebas.md) · carpeta [`postman/`](postman/).
+
 Sin Docker, o para correr las pruebas: [05-documentacion.md](docs/05-documentacion.md#2-ejecución).
 
 ## Qué muestra la demo
@@ -94,6 +108,7 @@ Son datos de prueba (en la BD solo se guarda su SHA-256). Todos los nombres, cor
 | GET | `/audit` | interno (filtrado por rol) | **Auditoría** por documento, usuario, fecha, tipo, canal (P2) |
 | GET | `/audit/verify` | ADMIN / AUDITOR | **Verificar integridad** (P2) |
 | POST | `/audit/ask` | interno (filtrado por rol) | Preguntas en lenguaje natural (P3, opcional) |
+| GET | `/health` | público | Liveness + ping a Postgres |
 | GET | `/dev/outbox` | demo | Bandeja simulada de correo/WhatsApp |
 
 ## Estructura

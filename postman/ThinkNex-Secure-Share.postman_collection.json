@@ -21,6 +21,21 @@
   },
   "item": [
     {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Liveness + ping Postgres. Esperado 200: { status: ok, database: up }."
+          }
+        }
+      ]
+    },
+    {
       "name": "01 Auth y documentos",
       "item": [
         {

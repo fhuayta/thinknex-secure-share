@@ -8,7 +8,8 @@ Este documento es la evidencia de una corrida real del flujo completo (compartir
 |---|---|
 | Fecha | 26/11/2026 · ~23:08 America/Santiago |
 | Comando | `./scripts/demo.sh --tamper` |
-| API | http://localhost:3000 |
+| API (corrida documentada) | http://localhost:3000 |
+| Demo de presentación | [https://demo-thinknex.franzhuayta.uno/docs](https://demo-thinknex.franzhuayta.uno/docs) · Postman: [`ThinkNex-Demo-Online.postman_collection.json`](../postman/ThinkNex-Demo-Online.postman_collection.json) |
 | Base de datos | PostgreSQL local (`DATABASE_URL` en `.env`) |
 | Resultado | **15/15 pasos OK** (0–14) |
 | Salida cruda | [`demo-salida.txt`](demo-salida.txt) |
